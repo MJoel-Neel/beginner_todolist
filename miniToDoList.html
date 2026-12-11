@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MINI TO DO LIST</title>
+    <style>
+        .todo {
+            width: 300px;
+            margin: 40px auto;
+            font-family: Arial;
+        }
+
+        #taskList li {
+            display: flex;
+            justify-content: space-between;
+            padding: 6px;
+            background: #f2f2f2;
+            margin-top: 5px;
+            border-radius: 4px;
+        }
+
+        .done {
+            text-decoration: line-through;
+            color: gray;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="todo">
+        <h2>Ma To‑Do List</h2>
+        <input id="taskInput" type="text" placeholder="Nouvelle tâche...">
+        <button id="addBtn">Ajouter</button>
+
+        <ul id="taskList"></ul>
+    </div>
+
+
+
+    <script>
+        const input = document.getElementById("taskInput");
+        const btn = document.getElementById("addBtn");
+        const list = document.getElementById("taskList");
+
+        btn.addEventListener("click", addTask);
+
+        function addTask() {
+            if (input.value.trim() === "") return;
+
+            const li = document.createElement("li");
+            li.innerHTML = `
+    <span>${input.value}</span>
+    <button class="delete">X</button>
+  `;
+
+            li.querySelector("span").addEventListener("click", () => {
+                li.classList.toggle("done");
+            });
+
+            li.querySelector(".delete").addEventListener("click", () => {
+                li.remove();
+            });
+
+            list.appendChild(li);
+            input.value = "";
+        }
+    </script>
+</body>
+
+</html>
