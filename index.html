@@ -1,72 +1,571 @@
 <!DOCTYPE html>
-<html lang="en">
-
+<html lang="fr">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>MINI TO DO LIST</title>
-    <style>
-        .todo {
-            width: 300px;
-            margin: 40px auto;
-            font-family: Arial;
-        }
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Ma To-Do List — Gestionnaire de tâches simple</title>
+  <meta
+    name="description"
+    content="Application web simple et rapide pour organiser vos tâches quotidiennes, filtrer vos priorités et suivre votre avancement."
+  />
+  <meta name="robots" content="index, follow" />
+  <meta property="og:title" content="Ma To-Do List" />
+  <meta
+    property="og:description"
+    content="Organisez vos tâches quotidiennes simplement dans votre navigateur."
+  />
+  <meta property="og:type" content="website" />
 
-        #taskList li {
-            display: flex;
-            justify-content: space-between;
-            padding: 6px;
-            background: #f2f2f2;
-            margin-top: 5px;
-            border-radius: 4px;
-        }
+  <!-- Favicon temporaire (SVG data URI) : facilement remplaçable par un lien vers assets/favicon.ico ou assets/favicon.svg -->
+  <link
+    rel="icon"
+    type="image/svg+xml"
+    href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%232563eb'/%3E%3Cpath d='M20 33l8 8 16-18' fill='none' stroke='%23ffffff' stroke-width='6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E"
+  />
 
-        .done {
-            text-decoration: line-through;
-            color: gray;
-        }
-    </style>
+  <style>
+    :root {
+      --bg: #f4f6fb;
+      --surface: #ffffff;
+      --text: #1e293b;
+      --muted: #64748b;
+      --primary: #2563eb;
+      --primary-hover: #1d4ed8;
+      --danger: #dc2626;
+      --border: #e2e8f0;
+      --radius: 12px;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      display: flex;
+      justify-content: center;
+      padding: 24px 16px;
+    }
+
+    .app {
+      width: 100%;
+      max-width: 600px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 24px;
+      box-shadow: 0 10px 25px rgba(15, 23, 42, 0.06);
+    }
+
+    header h1 {
+      margin: 0 0 6px;
+      font-size: 1.6rem;
+    }
+
+    header p {
+      margin: 0 0 20px;
+      color: var(--muted);
+      font-size: 0.95rem;
+    }
+
+    .todo-form {
+      display: flex;
+      gap: 10px;
+      margin-bottom: 16px;
+    }
+
+    .todo-form input {
+      flex: 1;
+      min-width: 0;
+      padding: 12px 14px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      font-size: 1rem;
+      color: var(--text);
+    }
+
+    .todo-form input:focus {
+      outline: 2px solid rgba(37, 99, 235, 0.25);
+      border-color: var(--primary);
+    }
+
+    button {
+      cursor: pointer;
+      border: none;
+      border-radius: 8px;
+      font-size: 0.95rem;
+      font-weight: 600;
+      transition: background-color 0.15s ease, opacity 0.15s ease;
+    }
+
+    .btn-primary {
+      background: var(--primary);
+      color: #ffffff;
+      padding: 12px 18px;
+      white-space: nowrap;
+    }
+
+    .btn-primary:hover {
+      background: var(--primary-hover);
+    }
+
+    .feedback {
+      min-height: 20px;
+      margin: 0 0 12px;
+      font-size: 0.875rem;
+      color: var(--danger);
+    }
+
+    .toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding-bottom: 14px;
+      border-bottom: 1px solid var(--border);
+      font-size: 0.9rem;
+      color: var(--muted);
+    }
+
+    .filters {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .filter-btn {
+      background: transparent;
+      color: var(--muted);
+      padding: 6px 10px;
+      border: 1px solid transparent;
+    }
+
+    .filter-btn.active {
+      background: #eff6ff;
+      color: var(--primary);
+      border-color: #bfdbfe;
+    }
+
+    .btn-link {
+      background: transparent;
+      color: var(--muted);
+      padding: 6px 8px;
+      font-weight: 500;
+    }
+
+    .btn-link:hover:not(:disabled) {
+      color: var(--danger);
+    }
+
+    .btn-link:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+
+    .todo-list {
+      list-style: none;
+      margin: 16px 0 0;
+      padding: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .todo-item {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 12px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      background: #fff;
+    }
+
+    .todo-item.completed .todo-label {
+      text-decoration: line-through;
+      color: var(--muted);
+    }
+
+    .todo-label {
+      flex: 1;
+      word-break: break-word;
+      cursor: pointer;
+    }
+
+    .edit-input {
+      flex: 1;
+      min-width: 0;
+      padding: 6px 8px;
+      border: 1px solid var(--primary);
+      border-radius: 6px;
+      font-size: 0.95rem;
+    }
+
+    .item-actions {
+      display: flex;
+      gap: 6px;
+    }
+
+    .btn-ghost {
+      background: #f1f5f9;
+      color: var(--text);
+      padding: 6px 10px;
+      font-size: 0.85rem;
+    }
+
+    .btn-ghost:hover {
+      background: #e2e8f0;
+    }
+
+    .btn-delete {
+      background: #fef2f2;
+      color: var(--danger);
+      padding: 6px 10px;
+      font-size: 0.85rem;
+    }
+
+    .btn-delete:hover {
+      background: #fee2e2;
+    }
+
+    .empty-state {
+      text-align: center;
+      padding: 28px 12px;
+      color: var(--muted);
+      font-size: 0.95rem;
+    }
+
+    @media (max-width: 480px) {
+      .app {
+        padding: 18px;
+      }
+
+      .todo-form {
+        flex-direction: column;
+      }
+
+      .btn-primary {
+        width: 100%;
+      }
+    }
+  </style>
 </head>
-
 <body>
-    <div class="todo">
-        <h2>Ma To‑Do List</h2>
-        <input id="taskInput" type="text" placeholder="Nouvelle tâche...">
-        <button id="addBtn">Ajouter</button>
+  <main class="app" aria-labelledby="app-title">
+    <header>
+      <h1 id="app-title">Ma To-Do List</h1>
+      <p>Ajoutez, modifiez et organisez vos tâches au quotidien.</p>
+    </header>
 
-        <ul id="taskList"></ul>
+    <form id="todo-form" class="todo-form" novalidate>
+      <label for="todo-input" class="sr-only" style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);">
+        Nouvelle tâche
+      </label>
+      <input
+        id="todo-input"
+        type="text"
+        placeholder="Quelle est votre prochaine tâche ?"
+        autocomplete="off"
+        maxlength="200"
+      />
+      <button type="submit" class="btn-primary">Ajouter</button>
+    </form>
+
+    <p id="feedback" class="feedback" role="status" aria-live="polite"></p>
+
+    <div class="toolbar">
+      <span id="counter">0 tâche restante</span>
+
+      <div class="filters" role="group" aria-label="Filtrer les tâches">
+        <button type="button" class="filter-btn active" data-filter="all">Toutes</button>
+        <button type="button" class="filter-btn" data-filter="active">Actives</button>
+        <button type="button" class="filter-btn" data-filter="completed">Terminées</button>
+      </div>
+
+      <button type="button" id="clear-completed" class="btn-link" disabled>
+        Effacer terminées
+      </button>
     </div>
 
+    <ul id="todo-list" class="todo-list"></ul>
+  </main>
 
+  <script>
+    (() => {
+      const STORAGE_KEY = "beginner_todolist_tasks_v1";
 
-    <script>
-        const input = document.getElementById("taskInput");
-        const btn = document.getElementById("addBtn");
-        const list = document.getElementById("taskList");
+      // État centralisé de l'application
+      let state = {
+        tasks: [],
+        filter: "all",
+        editingId: null
+      };
 
-        btn.addEventListener("click", addTask);
+      const elements = {
+        form: document.getElementById("todo-form"),
+        input: document.getElementById("todo-input"),
+        feedback: document.getElementById("feedback"),
+        list: document.getElementById("todo-list"),
+        counter: document.getElementById("counter"),
+        clearCompleted: document.getElementById("clear-completed"),
+        filterButtons: Array.from(document.querySelectorAll(".filter-btn"))
+      };
 
-        function addTask() {
-            if (input.value.trim() === "") return;
-
-            const li = document.createElement("li");
-            li.innerHTML = `
-    <span>${input.value}</span>
-    <button class="delete">X</button>
-  `;
-
-            li.querySelector("span").addEventListener("click", () => {
-                li.classList.toggle("done");
-            });
-
-            li.querySelector(".delete").addEventListener("click", () => {
-                li.remove();
-            });
-
-            list.appendChild(li);
-            input.value = "";
+      function createId() {
+        if (window.crypto && typeof window.crypto.randomUUID === "function") {
+          return window.crypto.randomUUID();
         }
-    </script>
-</body>
+        return `${Date.now()}-${Math.random().toString(16).slice(2)}`;
+      }
 
+      function loadTasks() {
+        try {
+          const raw = window.localStorage.getItem(STORAGE_KEY);
+          if (!raw) return [];
+          const parsed = JSON.parse(raw);
+          if (!Array.isArray(parsed)) return [];
+          return parsed
+            .filter(
+              (item) =>
+                item &&
+                typeof item.id === "string" &&
+                typeof item.title === "string" &&
+                typeof item.completed === "boolean"
+            )
+            .map((item) => ({
+              id: item.id,
+              title: item.title.trim(),
+              completed: item.completed
+            }))
+            .filter((item) => item.title.length > 0);
+        } catch (_err) {
+          setFeedback("Impossible de charger les tâches enregistrées localement.");
+          return [];
+        }
+      }
+
+      function saveTasks() {
+        try {
+          window.localStorage.setItem(STORAGE_KEY, JSON.stringify(state.tasks));
+        } catch (_err) {
+          setFeedback("Attention : la sauvegarde locale a échoué.");
+        }
+      }
+
+      function setFeedback(message = "") {
+        elements.feedback.textContent = message;
+      }
+
+      function addTask(rawTitle) {
+        const title = rawTitle.trim();
+        if (!title) {
+          setFeedback("Veuillez saisir une tâche non vide.");
+          return;
+        }
+        setFeedback("");
+        state.tasks.unshift({
+          id: createId(),
+          title,
+          completed: false
+        });
+        saveTasks();
+        render();
+      }
+
+      function toggleTask(id) {
+        state.tasks = state.tasks.map((task) =>
+          task.id === id ? { ...task, completed: !task.completed } : task
+        );
+        saveTasks();
+        render();
+      }
+
+      function deleteTask(id) {
+        state.tasks = state.tasks.filter((task) => task.id !== id);
+        if (state.editingId === id) {
+          state.editingId = null;
+        }
+        saveTasks();
+        render();
+      }
+
+      function startEditing(id) {
+        state.editingId = id;
+        render();
+        const editInput = elements.list.querySelector(`[data-edit-id="${id}"]`);
+        if (editInput) {
+          editInput.focus();
+          editInput.select();
+        }
+      }
+
+      function commitEdit(id, rawValue) {
+        const nextTitle = rawValue.trim();
+        state.editingId = null;
+        if (!nextTitle) {
+          setFeedback("Le titre d'une tâche ne peut pas être vide.");
+          render();
+          return;
+        }
+        setFeedback("");
+        state.tasks = state.tasks.map((task) =>
+          task.id === id ? { ...task, title: nextTitle } : task
+        );
+        saveTasks();
+        render();
+      }
+
+      function clearCompletedTasks() {
+        state.tasks = state.tasks.filter((task) => !task.completed);
+        saveTasks();
+        render();
+      }
+
+      function getFilteredTasks() {
+        if (state.filter === "active") {
+          return state.tasks.filter((t) => !t.completed);
+        }
+        if (state.filter === "completed") {
+          return state.tasks.filter((t) => t.completed);
+        }
+        return state.tasks;
+      }
+
+      function renderCounter() {
+        const remaining = state.tasks.filter((t) => !t.completed).length;
+        elements.counter.textContent =
+          remaining <= 1 ? `${remaining} tâche restante` : `${remaining} tâches restantes`;
+
+        const hasCompleted = state.tasks.some((t) => t.completed);
+        elements.clearCompleted.disabled = !hasCompleted;
+      }
+
+      function renderFilters() {
+        elements.filterButtons.forEach((btn) => {
+          const isActive = btn.dataset.filter === state.filter;
+          btn.classList.toggle("active", isActive);
+          btn.setAttribute("aria-pressed", String(isActive));
+        });
+      }
+
+      function renderList() {
+        const visibleTasks = getFilteredTasks();
+        elements.list.innerHTML = "";
+
+        if (visibleTasks.length === 0) {
+          const empty = document.createElement("li");
+          empty.className = "empty-state";
+          empty.textContent =
+            state.tasks.length === 0
+              ? "Aucune tâche pour le moment. Ajoutez-en une ci-dessus !"
+              : "Aucune tâche ne correspond à ce filtre.";
+          elements.list.appendChild(empty);
+          return;
+        }
+
+        const fragment = document.createDocumentFragment();
+
+        visibleTasks.forEach((task) => {
+          const li = document.createElement("li");
+          li.className = `todo-item${task.completed ? " completed" : ""}`;
+
+          const checkbox = document.createElement("input");
+          checkbox.type = "checkbox";
+          checkbox.checked = task.completed;
+          checkbox.setAttribute("aria-label", `Marquer "${task.title}" comme terminée`);
+          checkbox.addEventListener("change", () => toggleTask(task.id));
+          li.appendChild(checkbox);
+
+          if (state.editingId === task.id) {
+            const editInput = document.createElement("input");
+            editInput.type = "text";
+            editInput.className = "edit-input";
+            editInput.value = task.title;
+            editInput.maxLength = 200;
+            editInput.setAttribute("data-edit-id", task.id);
+
+            editInput.addEventListener("keydown", (e) => {
+              if (e.key === "Enter") {
+                e.preventDefault();
+                commitEdit(task.id, editInput.value);
+              } else if (e.key === "Escape") {
+                state.editingId = null;
+                render();
+              }
+            });
+
+            editInput.addEventListener("blur", () => {
+              if (state.editingId === task.id) {
+                commitEdit(task.id, editInput.value);
+              }
+            });
+
+            li.appendChild(editInput);
+          } else {
+            const span = document.createElement("span");
+            span.className = "todo-label";
+            span.textContent = task.title;
+            span.title = "Double-cliquez pour modifier";
+            span.addEventListener("dblclick", () => startEditing(task.id));
+            li.appendChild(span);
+
+            const actions = document.createElement("div");
+            actions.className = "item-actions";
+
+            const editBtn = document.createElement("button");
+            editBtn.type = "button";
+            editBtn.className = "btn-ghost";
+            editBtn.textContent = "Modifier";
+            editBtn.addEventListener("click", () => startEditing(task.id));
+
+            const delBtn = document.createElement("button");
+            delBtn.type = "button";
+            delBtn.className = "btn-delete";
+            delBtn.textContent = "Supprimer";
+            delBtn.addEventListener("click", () => deleteTask(task.id));
+
+            actions.append(editBtn, delBtn);
+            li.appendChild(actions);
+          }
+
+          fragment.appendChild(li);
+        });
+
+        elements.list.appendChild(fragment);
+      }
+
+      function render() {
+        renderFilters();
+        renderCounter();
+        renderList();
+      }
+
+      elements.form.addEventListener("submit", (e) => {
+        e.preventDefault();
+        addTask(elements.input.value);
+        elements.input.value = "";
+        elements.input.focus();
+      });
+
+      elements.filterButtons.forEach((btn) => {
+        btn.addEventListener("click", () => {
+          state.filter = btn.dataset.filter;
+          state.editingId = null;
+          render();
+        });
+      });
+
+      elements.clearCompleted.addEventListener("click", clearCompletedTasks);
+
+      // Initialisation
+      state.tasks = loadTasks();
+      render();
+    })();
+  </script>
+</body>
 </html>

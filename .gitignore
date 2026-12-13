@@ -1,0 +1,18 @@
+# Dépendances & builds (si un outil est ajouté ultérieurement)
+node_modules/
+dist/
+build/
+.cache/
+
+# Fichiers système et éditeurs
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# Fichiers d'environnement et logs
+.env
+.env.*
+*.log
